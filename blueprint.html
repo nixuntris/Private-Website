@@ -331,7 +331,105 @@
                     <div class="note-box">
                         <p><em><strong>Note:</strong> This is still a work in progress. I want to implement dirty chunks in the future and better batching for physics simulation. I am skimping over it since it's not a very novel or complex implementantion. </em></p>
                     </div>
+                    
+                    <a href="?id=voxel-phase3" class="back-link" style="margin-bottom: 0; padding: 10px 20px; border: 2px solid var(--text-color); background: var(--accent-color); color: #2D2F54; border-radius: 4px; transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Data Generation And Storage Updates &gt;&gt;
+                    </a>
+                    <hr>
+                `
+            },
+            'voxel-phase3' : {
+                title : "Engine Utilities: Data Storage Changes",
+                content: `  
+                    <p>
+                        Hello, I've been continuing the work on my voxel engine. I've decided to name it luxel. I will refer to it as such, or as just "the engine."
+                        In this devlog I wanted to talk about GPU meshing and terrain generation optimizations, along with a new object manager.
+                    </p>
 
+                    <hr>
+
+                    <h3>New Goals</h3>
+                    <p>
+                        Previously, the engine lacked a clear goal or even a purpose. I wanted to make something akin to what John Lin worked on: a sandbox voxel game with pretty visuals and sophisticated physics. I realized that's not much of a goal or a direction — just a vague idea.
+                    </p>
+                    <p>
+                        After some conversations with a friend, I realized what I want to do: testing and implementing different techniques for rendering or physics, not necessarily just making a game.
+                    </p>
+
+                    <h3>Clean Up</h3>
+                    <p>
+                        The engine's code was very messy and needed cleaning up. Due to it using older code I wrote 2 years ago, when I had nearly no graphics programming experience, it was very messy and hard to maintain. Therefore, I threw out nearly 60% of the abstraction code and wrote a bunch of new code for it.
+                    </p>
+                    <p>
+                        It's still using OpenGL, which is becoming a bit of an issue, as I want to start experimenting with new features like hardware raytracing — however, it's in a much better state. A lot of old code piled up, such as a barely working FBO implementation or many hardcoded data structures that were entirely useless or from older projects. It also lacked support for other features or lacked the more optimal function declarations. Many of them were thread-unsafe or thread-locking, causing more slowdowns than needed.
+                    </p>
+                    <p>
+                        One of those was the random number generation: I used <code>rand()</code> from the standard C library, which isn't the best case. Some of the features I use simply require a cheap hash and a seed, like grass distribution.
+                    </p>
+                    <p>
+                        There are many possible improvements, like switching to Vulkan or even adding different implementations per platform, as currently many are x86-64-specific, where ARM is becoming a viable platform for many.
+                    </p>
+
+                    <h3>Data Compression</h3>
+                    <p>
+                        There are now 3 ways I store data — uncompressed, shortened, and paletted. By shortened, I mean a voxel chunk that doesn't have a single voxel whose ID is above 255. It can be pretty common in many cases (especially with the terrain I have), so I decided to use it. Paletted is just chunked palettes, and uncompressed is a <code>uint16_t</code>. The GPU doesn't store palettes; it's either shortened or uncompressed. For now it's not a problem, but I might add palettes for them as well.
+                    </p>
+                    <p>
+                        The pipeline looked like this:
+                    </p>
+                    <ol>
+                        <li>Generate the chunk</li>
+                        <li>Compress the chunk</li>
+                        <li>Generate the LOD</li>
+                    </ol>
+                    <p>
+                        It used to take around 6 seconds to generate a 100×32×100 world. However, I changed it so that the first step can skip compression. It directly sets the shortened flag or can build a palette. It made the generation time go down to 3.5s.
+                    </p>
+                    <p>
+                        I am a bit iffy on this change, since I wanted to keep the generation with as few flags or hardcoded rules as possible, but I realized that to push faster speeds I cannot keep it naive anymore.
+                    </p>
+
+                    <h3>General Chunk Generation Optimizations</h3>
+                    <p>
+                        Referring to what I wrote earlier, a lot of the slowdowns were in thread-locking functions, like random number generation. I used a singular inlined function that was very naive. Now I have 2 — the hash function for fast generation and a thread-local number generator from the C++ standard library.
+                    </p>
+                    <p>
+                        Chunks get skipped from generation if they are not in an area of activity (for example, the mountains) below or above the terrain shape. I also batch data uploads to the GPU, instead of a single call per chunk (it was very stupid).
+                    </p>
+
+                    <div class="note-box">
+                        <p><em><strong>Note:</strong> In the future I want to approximate the data — for example, LOD level 8 shouldn't generate any data at all. It can approximate that near the base layer it's all grass, or the top would be just grass leaves.</em></p>
+                    </div>
+
+                    <h3>Mesh Generation Optimizations</h3>
+                    <p>
+                        The meshing algorithm used to run on the CPU, but I realized it's become a bottleneck in my engine. It would have been very difficult to optimize it further, and a different path became obvious to me — GPU meshing. Since this task is very easy to parallelize, and I already uploaded all the volumetric data to the GPU, I decided to give it a shot.
+                    </p>
+                    <p>
+                        It was very similar to what I did on the CPU. The speed difference was about 8× faster. However, if you specifically queue up a really small amount of chunks to get meshed, it can be just as slow as the CPU implementation.
+                    </p>
+
+                    <h3>Object and Structure Management</h3>
+                    <p>
+                        I now pregenerate a structure procedurally — each tree has a defined lambda for itself; tree height, trunk size, and branch range can all be modified. Each permutation of a structure stores its data, dimensions (as they differ), and the uploaded data to the GPU in a struct called <code>StructureDataHolder</code>. The permutations are held by a struct <code>Structure</code>, which stores <code>variantCount</code>, the name, and a list of the variants.
+                    </p>
+                    <p>
+                    <div class="video-block">
+                        <iframe width="100%" height="400" src="https://www.youtube.com/embed/Ia70XXdf15w" title="Progressive terrain generation" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                        The terrain generator per chunk volume chooses the amount of trees and position to spawn, choosing a variant at random. Each structure is stored as an animated object, which means their full data isn't actually appended to the voxel volume. They use 2 special voxel flags: 254 and 255.
+                    </p>
+                    <ul>
+                        <li>A voxel of ID <strong>254</strong> is a completely empty voxel; all it does is force the chunk manager to allocate the chunk and not skip it, for potential future updates.</li>
+                        <li><strong>255</strong> is a light volume voxel; it doesn't serve any function outside of blocking ray lights from passing.</li>
+                    </ul>
+                    <p>
+                        Both don't get raytraced or meshed by primary rays.
+                    </p>
+                    <p>
+                        All structures store the animation frame update, which basically means trees get updated every 150 frames, for example. I batch them into sets of 128 and rasterize them like that.
+                    </p>
+                    
                     <hr>
                 `
             },
