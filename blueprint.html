@@ -431,6 +431,96 @@
                     </p>
                     
                     <hr>
+
+                    <a href="?id=voxel-phase4" class="back-link" style="margin-bottom: 0; padding: 10px 20px; border: 2px solid var(--text-color); background: var(--accent-color); color: #2D2F54; border-radius: 4px; transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.5px;">
+                        My Stance on AI &gt;&gt;
+                    </a>
+                `
+            },
+            'voxel-phase4': {
+                title: "My Stance on AI",
+                content: `
+                    <p>
+                        Inspired by a video made by Douglas and the recent explosion of AI-generated voxel engines on YouTube, I decided to outline my stance on AI and how I use it throughout this project.
+                    </p>
+                    <p>
+                        I've been programming for nearly a decade and have witnessed many shifts in public opinion surrounding the field.
+                    </p>
+                    <p>
+                        First, I don't believe what we currently call AI is truly intelligent. It resembles a form of intelligence, yes, but calling it artificial intelligence is, in my opinion, a bit of a stretch.
+                    </p>
+                    <p>
+                        That said, it is an incredibly interesting piece of technology, and I don't want to diminish the engineering effort that went into creating these models.
+                    </p>
+                    <p>
+                        I won't, however, be discussing their inner workings or the morality surrounding the use of large language models.
+                    </p>
+                    <p>
+                        I am not against using LLMs. Quite the contrary, I think they are incredibly useful tools.
+                    </p>
+                    <p>
+                        I am, however, against <em>vibe coding</em>: churning out masses of code without ever reading or understanding a single line of it.
+                    </p>
+                    <p>
+                        I see programming and mathematics as forms of art. Nevertheless, some aspects of development, such as testing and debugging, can be incredibly tedious and time-consuming.
+                    </p>
+
+                    <h3>How I work with AI</h3>
+                    <p>My typical workflow looks something like this:</p>
+                    <ol>
+                        <li>Implement something.</li>
+                        <li>Find a bug.</li>
+                        <li>Try to fix it myself.</li>
+                        <li>If it's particularly troublesome, ask DeepSeek for help.</li>
+                        <li>Review the resulting code.</li>
+                        <li>Review the documentation, looking for typos and potential improvements.</li>
+                    </ol>
+                    <p>
+                        I always make an effort to read and understand what it produces. Quite often, its implementations are considerably worse performance-wise than something I could write myself.
+                    </p>
+                    <p>
+                        It's very easy to become over-reliant on language models. The prospect of simply copying and pasting generated code, or letting an agent run loose without supervision, is certainly enticing. However, I believe this ultimately leads to code rot and an unmaintainable codebase.
+                    </p>
+                    <p>
+                        I don't think AI-generated code is inherently bad, though. It ultimately depends on the person making the commit.
+                    </p>
+
+                    <h3>Changes </h3>
+                    <p>I personally like to follow a certain methodology when it comes to commits and changes:</p>
+                    <ul>
+                        <li><strong>Small:</strong> At most a few hundred lines.</li>
+                        <li><strong>Feature-specific:</strong> Each change should address a particular feature or problem.</li>
+                    </ul>
+                    <p>
+                        The larger a change becomes, the harder it is to review and properly understand what has changed. Many agents tend to make enormous changes all at once.
+                    </p>
+                    <p>
+                        The problem is that LLMs generally handle the broad strokes quite well, but often fail when it comes to the details. They frequently miss obvious optimisations or introduce unnecessary abstractions.
+                    </p>
+                    <p>
+                        For example, I index into a flat array of chunks, which means I need to calculate an index based on the world dimensions and chunk position. Instead of simply writing this calculation directly, LLMs often try to introduce unnecessary lambdas, even when a simple hardcoded expression or macro would suffice.
+                    </p>
+                    <p>
+                        Writing code yourself also teaches you considerably more than simply generating it or proofreading generated output. It exercises your mind, forces you to reason through problems and makes you put in the effort. Ultimately, it helps you become a better programmer.
+                    </p>
+
+                    <h3>AI Makes Sense?</h3>
+                    <p>
+                        However, I do think there's one exception: when programming is simply a means to an end rather than the point itself.
+                    </p>
+                    <p>
+                        Take this website, for example. I don't particularly enjoy web development; quite frankly, I hate it with a burning passion. The purpose of this website isn't to showcase my frontend skills. It's to present and archive my work.
+                    </p>
+                    <p>
+                        So, to be completely honest, all of the frontend was AI-generated. The blog posts, however, were still written by me.
+                    </p>
+                    <p>
+                        That's why and how I use and approach AI.
+                    </p>
+                    <hr>
+                    <p>
+                        <a href="?id=voxel-phase3" class="back-link"> &lt;&lt; Back to Data Storage Changes</a>
+                    </p>
                 `
             },
             'raytracer': {
